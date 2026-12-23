@@ -108,6 +108,14 @@
             mask-image: radial-gradient(circle, #000 58%, transparent 71%);
     animation: tspin 9s linear infinite; }
   @keyframes tspin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+  .thumb-fraktal { background: radial-gradient(100% 110% at 50% 40%, #1c0f45, #05030f); }
+  .thumb-fraktal::before { content: ""; position: absolute; left: 50%; top: 50%;
+    width: 108px; height: 108px; border-radius: 50%; transform: translate(-50%,-50%);
+    background: repeating-conic-gradient(from 0deg, rgba(251,191,36,.85) 0 6deg,
+      rgba(124,58,237,.55) 6deg 14deg, rgba(30,16,80,.9) 14deg 22deg);
+    -webkit-mask-image: radial-gradient(circle, #000 52%, transparent 70%);
+            mask-image: radial-gradient(circle, #000 52%, transparent 70%);
+    animation: tspin 14s linear infinite; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
 </head>
@@ -214,6 +222,15 @@
         <div class="row"><h2>Bola Partikel 3D</h2><span class="badge b-berat">BERAT</span></div>
         <p class="tech">Three.js</p>
         <p>Bola 2.600 partikel + rangka icosahedron berputar 3D.</p>
+      </div>
+    </a>
+
+    <a class="card" href="fraktal.html">
+      <div class="thumb thumb-fraktal"></div>
+      <div class="meta">
+        <div class="row"><h2>Fraktal Mandelbulb</h2><span class="badge b-berat">BERAT</span></div>
+        <p class="tech">WebGL raymarching</p>
+        <p>Objek fraktal 3D murni rumus, dihitung per piksel. Seret untuk memutar.</p>
       </div>
     </a>
 </div>

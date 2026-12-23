@@ -16,6 +16,7 @@ untuk membuka mock-nya. Tiap mock satu berkas HTML mandiri.
 | `shader-cair.html` | WebGL shader gradient cair (fbm) | Berat |
 | `shader-plasma.html` | WebGL shader plasma kontur | Berat |
 | `three-3d.html` | Three.js bola partikel 3D | Berat |
+| `fraktal.html` | WebGL raymarching fraktal Mandelbulb | Berat |
 
 Catatan: `three-3d.html` dan `lottie.html` memuat library dari CDN cdnjs;
 sisanya tanpa dependensi. Semua mock menghormati `prefers-reduced-motion`

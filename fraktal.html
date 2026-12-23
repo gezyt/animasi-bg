@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fraktal Mandelbulb · GezyBG</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  .back {
+    position: fixed; top: 16px; left: 16px; z-index: 20; text-decoration: none;
+    font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px;
+    color: #fff; background: rgba(10,16,40,.45); border: 1px solid rgba(255,255,255,.35);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .back:hover { background: rgba(10,16,40,.7); }
+  .stage { position: relative; z-index: 5; height: 100%;
+    display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .card {
+    width: min(380px, 100%); padding: 30px 28px 24px; border-radius: 20px; color: #eef3ff;
+    background: rgba(10,20,55,.42); border: 1px solid rgba(255,255,255,.22);
+    backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 24px 60px rgba(0,0,0,.45);
+  }
+  .card.light { color: #16213d; background: rgba(255,255,255,.55);
+    border-color: rgba(255,255,255,.7); box-shadow: 0 24px 60px rgba(60,80,160,.25); }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em;
+    padding: 3px 10px; border-radius: 999px; background: rgba(251,191,36,.9); color: #3a2a00;
+    margin-bottom: 12px; }
+  .card h1 { font-size: 24px; margin-bottom: 6px; }
+  .card p { font-size: 13.5px; line-height: 1.6; opacity: .9; }
+  .card .row { display: flex; gap: 8px; margin-top: 18px; }
+  .card input { flex: 1; min-width: 0; font: inherit; font-size: 14px; color: inherit;
+    background: rgba(127,150,220,.14); border: 1px solid rgba(160,180,240,.45);
+    border-radius: 10px; padding: 11px 12px; outline: none; }
+  .card button { font: inherit; font-weight: 700; font-size: 14px; cursor: pointer;
+    border: none; border-radius: 10px; padding: 11px 18px; color: #081233;
+    background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+  body { background: radial-gradient(120% 120% at 50% 40%, #140b33 0%, #05030f 72%); }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← Galeri GezyBG</a>
+<canvas id="gl"></canvas><main class="stage"><section class="card">
+  <span class="tag">WEBGL RAYMARCHING · BERAT</span>
+  <h1>Fraktal Mandelbulb</h1>
+  <p>Objek fraktal 3D Mandelbulb dihitung per piksel dengan raymarching — bukan model, murni rumus. Seret untuk memutar, diamkan untuk berputar sendiri. <span id="gl-note"></span></p>
+  <div class="row"><input placeholder="Username (NIP/NIS)" autocomplete="off"><button type="button">Masuk</button></div>
+</section></main>
+<script>
+const cv = document.getElementById("gl");
+const gl = cv.getContext("webgl", { antialias: false, alpha: false });
+const note = document.getElementById("gl-note");
+let yaw = .6, pitch = .35, dragging = false, lx = 0, ly = 0, lastDrag = 0;
+cv.addEventListener("pointerdown", e => { dragging = true; lx = e.clientX; ly = e.clientY; });
+addEventListener("pointerup", () => { dragging = false; lastDrag = performance.now(); });
+addEventListener("pointermove", e => {
+  if (!dragging) return;
+  yaw += (e.clientX - lx) * .008;
+  pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - ly) * .008));
+  lx = e.clientX; ly = e.clientY;
+});
+function resize() {
+  const dpr = Math.min(devicePixelRatio || 1, 1.25);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  if (gl) gl.viewport(0, 0, cv.width, cv.height);
+}
+addEventListener("resize", resize);
+if (!gl) { note.textContent = "WebGL tidak tersedia di browser ini."; }
+else {
+  const VERT = "attribute vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }";
+  const FRAG = `
+precision highp float;
+uniform vec2 u_res; uniform float u_time; uniform vec2 u_rot;
+float de(vec3 pos){
+  vec3 z = pos; float dr = 1.0; float r = 0.0;
+  for(int i=0;i<10;i++){
+    r = length(z);
+    if(r > 2.0) break;
+    float theta = acos(clamp(z.z/r, -1.0, 1.0));
+    float phi = atan(z.y, z.x);
+    dr = pow(r, 7.0) * 8.0 * dr + 1.0;
+    float zr = pow(r, 8.0);
+    theta *= 8.0; phi *= 8.0;
+    z = zr * vec3(sin(theta)*cos(phi), sin(phi)*sin(theta), cos(theta)) + pos;
+  }
+  return 0.5 * log(max(r, 1e-6)) * r / dr;
+}
+vec3 normal(vec3 p){
+  float e = 0.0012;
+  vec2 k = vec2(1.0, -1.0);
+  return normalize(k.xyy*de(p + k.xyy*e) + k.yyx*de(p + k.yyx*e) +
+                   k.yxy*de(p + k.yxy*e) + k.xxx*de(p + k.xxx*e));
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy - .5*u_res) / min(u_res.x, u_res.y);
+  float cy = cos(u_rot.x), sy = sin(u_rot.x);
+  float cp = cos(u_rot.y), sp = sin(u_rot.y);
+  vec3 ro = vec3(sy*cp, sp, cy*cp) * 3.1;
+  vec3 fw = normalize(-ro);
+  vec3 rt = normalize(cross(fw, vec3(0.0, 1.0, 0.0)));
+  vec3 up = cross(rt, fw);
+  vec3 rd = normalize(fw * 1.55 + uv.x * rt + uv.y * up);
+  vec3 col = mix(vec3(.012,.008,.05), vec3(.05,.03,.14), uv.y + .5);
+  float t = 0.0; bool hit = false; vec3 p = ro;
+  for(int i=0;i<90;i++){
+    p = ro + rd * t;
+    float d = de(p);
+    if(d < 0.0009) { hit = true; break; }
+    t += d * 0.92;
+    if(t > 7.0) break;
+  }
+  if(hit){
+    vec3 n = normal(p);
+    vec3 ldir = normalize(vec3(.65, .8, .45));
+    float diff = max(dot(n, ldir), 0.0);
+    float spec = pow(max(dot(reflect(-ldir, n), -rd), 0.0), 42.0);
+    float fres = pow(1.0 - max(dot(n, -rd), 0.0), 3.0);
+    float ao = clamp(de(p + n * .06) / .06, 0.0, 1.0);
+    vec3 base = mix(vec3(.16,.10,.45), vec3(.85,.55,.12), clamp(p.y * .9 + .45, 0.0, 1.0));
+    col = base * (.22 + .95 * diff) * (.35 + .65 * ao)
+        + vec3(1.0,.9,.7) * spec * .8
+        + vec3(.35,.5,1.0) * fres * .55;
+  }
+  gl_FragColor = vec4(pow(col, vec3(.92)), 1.0);
+}`;
+  function sh(type, src) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, "p");
+  gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = {};
+  for (const n of ["u_res","u_time","u_rot"]) U[n] = gl.getUniformLocation(prog, n);
+  resize();
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const start = performance.now();
+  (function loop(now) {
+    requestAnimationFrame(loop);
+    if (document.hidden) return;
+    if (!dragging && !reduced && now - lastDrag > 2500) yaw += .0035;
+    gl.uniform2f(U.u_res, cv.width, cv.height);
+    gl.uniform1f(U.u_time, (now - start) / 1000);
+    gl.uniform2f(U.u_rot, yaw, pitch);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  })(start);
+}
+</script>
+</body>
+</html>
