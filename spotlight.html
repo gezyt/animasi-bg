@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorot Kursor · GezyBG</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  .back {
+    position: fixed; top: 16px; left: 16px; z-index: 20; text-decoration: none;
+    font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px;
+    color: #fff; background: rgba(10,16,40,.45); border: 1px solid rgba(255,255,255,.35);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .back:hover { background: rgba(10,16,40,.7); }
+  .stage { position: relative; z-index: 5; height: 100%;
+    display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .card {
+    width: min(380px, 100%); padding: 30px 28px 24px; border-radius: 20px; color: #eef3ff;
+    background: rgba(10,20,55,.42); border: 1px solid rgba(255,255,255,.22);
+    backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 24px 60px rgba(0,0,0,.45);
+  }
+  .card.light { color: #16213d; background: rgba(255,255,255,.55);
+    border-color: rgba(255,255,255,.7); box-shadow: 0 24px 60px rgba(60,80,160,.25); }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em;
+    padding: 3px 10px; border-radius: 999px; background: rgba(251,191,36,.9); color: #3a2a00;
+    margin-bottom: 12px; }
+  .card h1 { font-size: 24px; margin-bottom: 6px; }
+  .card p { font-size: 13.5px; line-height: 1.6; opacity: .9; }
+  .card .row { display: flex; gap: 8px; margin-top: 18px; }
+  .card input { flex: 1; min-width: 0; font: inherit; font-size: 14px; color: inherit;
+    background: rgba(127,150,220,.14); border: 1px solid rgba(160,180,240,.45);
+    border-radius: 10px; padding: 11px 12px; outline: none; }
+  .card button { font: inherit; font-weight: 700; font-size: 14px; cursor: pointer;
+    border: none; border-radius: 10px; padding: 11px 18px; color: #081233;
+    background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+  body { background: #070d1f; }
+  .grid { position: fixed; inset: -60px;
+    background-image: linear-gradient(rgba(147,197,253,.13) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(147,197,253,.13) 1px, transparent 1px);
+    background-size: 44px 44px; }
+  .spot { position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(560px circle at var(--x,50%) var(--y,42%),
+      rgba(59,130,246,.38), rgba(124,58,237,.16) 45%, transparent 70%); }
+  .dotgrid { position: fixed; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(196,181,253,.5) 1.2px, transparent 1.6px);
+    background-size: 44px 44px; background-position: 22px 22px;
+    -webkit-mask-image: radial-gradient(420px circle at var(--x,50%) var(--y,42%), #000 30%, transparent 72%);
+            mask-image: radial-gradient(420px circle at var(--x,50%) var(--y,42%), #000 30%, transparent 72%); }
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← Galeri GezyBG</a>
+<div class="grid"></div><div class="spot"></div><div class="dotgrid"></div><main class="stage"><section class="card">
+  <span class="tag">INTERAKTIF · RINGAN</span>
+  <h1>Sorot Kursor</h1>
+  <p>Grid teknis yang gelap, lalu cahaya sorot mengikuti kursor dan menyalakan titik-titik di sekitarnya. Gerakkan mouse atau sentuh layar.</p>
+  <div class="row"><input placeholder="Username (NIP/NIS)" autocomplete="off"><button type="button">Masuk</button></div>
+</section></main>
+<script>
+addEventListener("pointermove", e => {
+  document.body.style.setProperty("--x", e.clientX + "px");
+  document.body.style.setProperty("--y", e.clientY + "px");
+});
+</script>
+</body>
+</html>

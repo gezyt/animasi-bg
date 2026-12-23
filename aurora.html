@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurora Melayang · GezyBG</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  .back {
+    position: fixed; top: 16px; left: 16px; z-index: 20; text-decoration: none;
+    font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px;
+    color: #fff; background: rgba(10,16,40,.45); border: 1px solid rgba(255,255,255,.35);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .back:hover { background: rgba(10,16,40,.7); }
+  .stage { position: relative; z-index: 5; height: 100%;
+    display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .card {
+    width: min(380px, 100%); padding: 30px 28px 24px; border-radius: 20px; color: #eef3ff;
+    background: rgba(10,20,55,.42); border: 1px solid rgba(255,255,255,.22);
+    backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 24px 60px rgba(0,0,0,.45);
+  }
+  .card.light { color: #16213d; background: rgba(255,255,255,.55);
+    border-color: rgba(255,255,255,.7); box-shadow: 0 24px 60px rgba(60,80,160,.25); }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em;
+    padding: 3px 10px; border-radius: 999px; background: rgba(251,191,36,.9); color: #3a2a00;
+    margin-bottom: 12px; }
+  .card h1 { font-size: 24px; margin-bottom: 6px; }
+  .card p { font-size: 13.5px; line-height: 1.6; opacity: .9; }
+  .card .row { display: flex; gap: 8px; margin-top: 18px; }
+  .card input { flex: 1; min-width: 0; font: inherit; font-size: 14px; color: inherit;
+    background: rgba(127,150,220,.14); border: 1px solid rgba(160,180,240,.45);
+    border-radius: 10px; padding: 11px 12px; outline: none; }
+  .card button { font: inherit; font-weight: 700; font-size: 14px; cursor: pointer;
+    border: none; border-radius: 10px; padding: 11px 18px; color: #081233;
+    background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+  body { background: linear-gradient(180deg,#dbeafe,#e7e9f7 55%,#f3e8ff); }
+  .blob { position: fixed; border-radius: 50%; filter: blur(70px); opacity: .75; }
+  .b1 { width: 55vmax; height: 55vmax; left: -15vmax; top: -20vmax; background: #93c5fd;
+        animation: drift1 22s ease-in-out infinite alternate; }
+  .b2 { width: 48vmax; height: 48vmax; right: -14vmax; top: 8vmax; background: #c4b5fd;
+        animation: drift2 26s ease-in-out infinite alternate; }
+  .b3 { width: 40vmax; height: 40vmax; left: 28vmax; bottom: -22vmax; background: #fbcfe8;
+        animation: drift1 30s ease-in-out infinite alternate-reverse; }
+  @keyframes drift1 { to { transform: translate(9vmax, 7vmax) scale(1.15); } }
+  @keyframes drift2 { to { transform: translate(-8vmax, 10vmax) scale(.9); } }
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← Galeri GezyBG</a>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><main class="stage"><section class="card light">
+  <span class="tag">CSS MURNI · RINGAN</span>
+  <h1>Aurora Melayang</h1>
+  <p>Blob warna pastel di-blur besar lalu melayang pelan. Tanpa JavaScript, cocok untuk halaman terang seperti mode terang GezyLogin.</p>
+  <div class="row"><input placeholder="Username (NIP/NIS)" autocomplete="off"><button type="button">Masuk</button></div>
+</section></main>
+
+</body>
+</html>

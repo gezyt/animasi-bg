@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Langit Berbintang · GezyBG</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  .back {
+    position: fixed; top: 16px; left: 16px; z-index: 20; text-decoration: none;
+    font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px;
+    color: #fff; background: rgba(10,16,40,.45); border: 1px solid rgba(255,255,255,.35);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .back:hover { background: rgba(10,16,40,.7); }
+  .stage { position: relative; z-index: 5; height: 100%;
+    display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .card {
+    width: min(380px, 100%); padding: 30px 28px 24px; border-radius: 20px; color: #eef3ff;
+    background: rgba(10,20,55,.42); border: 1px solid rgba(255,255,255,.22);
+    backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 24px 60px rgba(0,0,0,.45);
+  }
+  .card.light { color: #16213d; background: rgba(255,255,255,.55);
+    border-color: rgba(255,255,255,.7); box-shadow: 0 24px 60px rgba(60,80,160,.25); }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em;
+    padding: 3px 10px; border-radius: 999px; background: rgba(251,191,36,.9); color: #3a2a00;
+    margin-bottom: 12px; }
+  .card h1 { font-size: 24px; margin-bottom: 6px; }
+  .card p { font-size: 13.5px; line-height: 1.6; opacity: .9; }
+  .card .row { display: flex; gap: 8px; margin-top: 18px; }
+  .card input { flex: 1; min-width: 0; font: inherit; font-size: 14px; color: inherit;
+    background: rgba(127,150,220,.14); border: 1px solid rgba(160,180,240,.45);
+    border-radius: 10px; padding: 11px 12px; outline: none; }
+  .card button { font: inherit; font-weight: 700; font-size: 14px; cursor: pointer;
+    border: none; border-radius: 10px; padding: 11px 18px; color: #081233;
+    background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+  body { background: linear-gradient(180deg,#020617 0%,#0a1230 55%,#1b1145 100%); }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+  .moon { position: fixed; top: 9vh; right: 10vw; width: 74px; height: 74px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 34%, #fffbe6, #f5c211 78%);
+    box-shadow: 0 0 60px 18px rgba(245,194,17,.35); }
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← Galeri GezyBG</a>
+<canvas id="sky"></canvas><div class="moon"></div><main class="stage"><section class="card">
+  <span class="tag">CANVAS 2D · SEDANG</span>
+  <h1>Langit Berbintang</h1>
+  <p>Bintang berkelip dengan fase acak, sesekali ada bintang jatuh. Tenang dan elegan untuk halaman malam.</p>
+  <div class="row"><input placeholder="Username (NIP/NIS)" autocomplete="off"><button type="button">Masuk</button></div>
+</section></main>
+<script>
+const cv = document.getElementById("sky"), ctx = cv.getContext("2d");
+let W, H, stars = [], meteors = [];
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function resize() {
+  const dpr = Math.min(devicePixelRatio || 1, 1.75);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  stars = Array.from({ length: Math.min(320, W * H / 5200) }, () => ({
+    x: Math.random() * W, y: Math.random() * H,
+    r: .5 + Math.random() * 1.5, ph: Math.random() * 6.28, sp: .4 + Math.random() * 1.6 }));
+}
+addEventListener("resize", resize); resize();
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (document.hidden) return;
+  const t = now / 1000;
+  ctx.clearRect(0, 0, W, H);
+  for (const s of stars) {
+    const a = reduced ? .8 : .45 + .55 * Math.abs(Math.sin(t * s.sp + s.ph));
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7);
+    ctx.fillStyle = "rgba(226,232,255," + a + ")"; ctx.fill();
+  }
+  if (!reduced && Math.random() < .006 && meteors.length < 2)
+    meteors.push({ x: W * (.25 + Math.random() * .7), y: H * Math.random() * .3,
+                   vx: -(7 + Math.random() * 5), vy: 4 + Math.random() * 3, life: 1 });
+  meteors = meteors.filter(m => m.life > 0);
+  for (const m of meteors) {
+    m.x += m.vx; m.y += m.vy; m.life -= .016;
+    const g = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 14, m.y - m.vy * 14);
+    g.addColorStop(0, "rgba(255,255,255," + (.9 * m.life) + ")");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.vx * 14, m.y - m.vy * 14);
+    ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.stroke();
+  }
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

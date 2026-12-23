@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cairan Aurora · GezyBG</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  .back {
+    position: fixed; top: 16px; left: 16px; z-index: 20; text-decoration: none;
+    font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px;
+    color: #fff; background: rgba(10,16,40,.45); border: 1px solid rgba(255,255,255,.35);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .back:hover { background: rgba(10,16,40,.7); }
+  .stage { position: relative; z-index: 5; height: 100%;
+    display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .card {
+    width: min(380px, 100%); padding: 30px 28px 24px; border-radius: 20px; color: #eef3ff;
+    background: rgba(10,20,55,.42); border: 1px solid rgba(255,255,255,.22);
+    backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 24px 60px rgba(0,0,0,.45);
+  }
+  .card.light { color: #16213d; background: rgba(255,255,255,.55);
+    border-color: rgba(255,255,255,.7); box-shadow: 0 24px 60px rgba(60,80,160,.25); }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em;
+    padding: 3px 10px; border-radius: 999px; background: rgba(251,191,36,.9); color: #3a2a00;
+    margin-bottom: 12px; }
+  .card h1 { font-size: 24px; margin-bottom: 6px; }
+  .card p { font-size: 13.5px; line-height: 1.6; opacity: .9; }
+  .card .row { display: flex; gap: 8px; margin-top: 18px; }
+  .card input { flex: 1; min-width: 0; font: inherit; font-size: 14px; color: inherit;
+    background: rgba(127,150,220,.14); border: 1px solid rgba(160,180,240,.45);
+    border-radius: 10px; padding: 11px 12px; outline: none; }
+  .card button { font: inherit; font-weight: 700; font-size: 14px; cursor: pointer;
+    border: none; border-radius: 10px; padding: 11px 18px; color: #081233;
+    background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+  body { background: #050b24; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← Galeri GezyBG</a>
+<canvas id="gl"></canvas><main class="stage"><section class="card">
+  <span class="tag">WEBGL SHADER · BERAT</span>
+  <h1>Cairan Aurora</h1>
+  <p>Noise fbm yang di-warp berlapis di GPU — gradient cair mengalir seperti aurora. Mouse menggeser pusaran alirannya. <span id="gl-note"></span></p>
+  <div class="row"><input placeholder="Username (NIP/NIS)" autocomplete="off"><button type="button">Masuk</button></div>
+</section></main>
+
+<script>
+const cv = document.getElementById("gl");
+const gl = cv.getContext("webgl", { antialias: false, alpha: false });
+const MODE = 0;
+const note = document.getElementById("gl-note");
+let mx = .5, my = .5, tx = .5, ty = .5;
+addEventListener("pointermove", e => { tx = e.clientX / innerWidth; ty = 1 - e.clientY / innerHeight; });
+function resize() {
+  const dpr = Math.min(devicePixelRatio || 1, 1.5);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  if (gl) gl.viewport(0, 0, cv.width, cv.height);
+}
+addEventListener("resize", resize);
+if (!gl) { note.textContent = "WebGL tidak tersedia di browser ini."; }
+else {
+  const VERT = "attribute vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }";
+  const FRAG = `
+precision highp float;
+uniform vec2 u_res; uniform float u_time; uniform vec2 u_mouse; uniform float u_mode;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.-2.*f);
+  return mix(mix(hash(i), hash(i+vec2(1,0)), u.x),
+             mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y);
+}
+float fbm(vec2 p){
+  float v = 0., a = .5;
+  for(int i=0;i<5;i++){ v += a*noise(p); p = p*2.03 + vec2(17.3, 9.1); a *= .5; }
+  return v;
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy - .5*u_res) / min(u_res.x, u_res.y);
+  vec2 m = (u_mouse - .5) * vec2(u_res.x/u_res.y, 1.);
+  float t = u_time * .06;
+  vec3 col;
+  if (u_mode < .5) {
+    vec2 q = vec2(fbm(uv*1.6 + t), fbm(uv*1.6 - t + 5.2));
+    vec2 r = vec2(fbm(uv*1.6 + 2.2*q + vec2(1.7,9.2) + m*.8 + .35*t),
+                  fbm(uv*1.6 + 2.2*q + vec2(8.3,2.8) - m*.8 - .28*t));
+    float f = fbm(uv*1.6 + 2.4*r);
+    col = mix(vec3(.016,.043,.14), vec3(.05,.23,.65), clamp(f*1.9, 0., 1.));
+    col = mix(col, vec3(.02,.55,.55), clamp(length(q)*.85, 0., 1.) * .55);
+    col = mix(col, vec3(.85,.58,.10), pow(clamp(r.x,0.,1.), 3.) * .38);
+    col += vec3(.10,.16,.35) * pow(clamp(f,0.,1.), 2.2);
+  } else {
+    float n = fbm(uv*2.2 + vec2(t*.7, -t*.5) + m*.6);
+    float rings = sin((n*9. + length(uv-m)*2.4 - u_time*.35) * 3.14159);
+    float line = smoothstep(.82, .98, rings);
+    float glow = smoothstep(.2, .95, rings) * .35;
+    col = mix(vec3(.012,.03,.10), vec3(.03,.12,.38), n)
+        + vec3(.15,.55,.95)*line*.85 + vec3(.05,.7,.65)*glow
+        + vec3(.9,.62,.12)*pow(line, 3.)*.35;
+  }
+  gl_FragColor = vec4(col * (1. - .38*dot(uv,uv)), 1.);
+}`;
+  function sh(type, src) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, "p");
+  gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = {};
+  for (const n of ["u_res","u_time","u_mouse","u_mode"]) U[n] = gl.getUniformLocation(prog, n);
+  resize();
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const start = performance.now();
+  (function loop(now) {
+    requestAnimationFrame(loop);
+    if (document.hidden) return;
+    mx += (tx - mx) * .045; my += (ty - my) * .045;
+    gl.uniform2f(U.u_res, cv.width, cv.height);
+    gl.uniform1f(U.u_time, reduced ? 12 : (now - start) / 1000);
+    gl.uniform2f(U.u_mouse, mx, my);
+    gl.uniform1f(U.u_mode, MODE);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  })(start);
+}
+</script>
+
+</body>
+</html>
